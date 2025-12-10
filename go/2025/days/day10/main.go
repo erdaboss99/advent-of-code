@@ -2,17 +2,23 @@ package main
 
 import (
 	"fmt"
-	"math/bits"
 	"strings"
 	"time"
 
+	"github.com/erdaboss99/advent-of-code-utils/bitmask"
 	"github.com/erdaboss99/advent-of-code-utils/conversion"
 	"github.com/erdaboss99/advent-of-code-utils/files"
 )
 
 type Machine struct {
-	Target  uint
-	Buttons []uint
+	Target   uint
+	Buttons  []uint
+	Joltages []int
+}
+
+type Combination struct {
+	Presses int
+	Effect  []int
 }
 
 func main() {
@@ -37,7 +43,14 @@ func part1(fileName string) int {
 }
 
 func part2(fileName string) int {
-	return 0
+	machines := getMachines(fileName)
+
+	total := 0
+	for _, machine := range machines {
+		total += fewestJoltagePresses(machine)
+	}
+
+	return total
 }
 
 // Pressing a button twice cancels out, so each button is pressed at most once.
@@ -45,15 +58,15 @@ func part2(fileName string) int {
 func fewestPresses(machine Machine) int {
 	best := len(machine.Buttons) + 1
 
-	for subset := range 1 << len(machine.Buttons) {
-		presses := bits.OnesCount(uint(subset))
+	for subset := range bitmask.Subsets(len(machine.Buttons)) {
+		presses := bitmask.Count(subset)
 		if presses >= best {
 			continue
 		}
 
 		lights := uint(0)
 		for i, button := range machine.Buttons {
-			if subset&(1<<i) != 0 {
+			if bitmask.Has(subset, i) {
 				lights ^= button
 			}
 		}
@@ -66,6 +79,88 @@ func fewestPresses(machine Machine) int {
 	return best
 }
 
+// The parity of each counter only depends on which buttons are pressed an odd
+// number of times. For every subset of buttons pressed once whose parity matches
+// the target, subtract its effect: the remainder is even, so it can be halved
+// and solved recursively, with every press of that half counting twice.
+func fewestJoltagePresses(machine Machine) int {
+	combinationsByParity := map[uint][]Combination{}
+
+	for subset := range bitmask.Subsets(len(machine.Buttons)) {
+		effect := make([]int, len(machine.Joltages))
+		parity := uint(0)
+
+		for i, button := range machine.Buttons {
+			if bitmask.Has(subset, i) {
+				parity ^= button
+				for j := range effect {
+					if bitmask.Has(button, j) {
+						effect[j]++
+					}
+				}
+			}
+		}
+
+		combinationsByParity[parity] = append(combinationsByParity[parity], Combination{
+			Presses: bitmask.Count(subset),
+			Effect:  effect,
+		})
+	}
+
+	const impossible = 1 << 30
+	cache := map[string]int{}
+
+	solve := func(target []int) int { return 0 }
+	solve = func(target []int) int {
+		key := fmt.Sprint(target)
+		if cached, ok := cache[key]; ok {
+			return cached
+		}
+
+		parity := uint(0)
+		allZero := true
+		for i, value := range target {
+			if value != 0 {
+				allZero = false
+			}
+			if value%2 == 1 {
+				parity |= 1 << i
+			}
+		}
+		if allZero {
+			return 0
+		}
+
+		best := impossible
+		for _, combination := range combinationsByParity[parity] {
+			half := make([]int, len(target))
+			valid := true
+
+			for i := range target {
+				remaining := target[i] - combination.Effect[i]
+				if remaining < 0 {
+					valid = false
+					break
+				}
+				half[i] = remaining / 2
+			}
+
+			if !valid {
+				continue
+			}
+
+			if presses := combination.Presses + 2*solve(half); presses < best {
+				best = presses
+			}
+		}
+
+		cache[key] = best
+		return best
+	}
+
+	return solve(machine.Joltages)
+}
+
 func getMachines(fileName string) (machines []Machine) {
 	lines := files.ReadLines(fileName)
 	for _, line := range lines {
@@ -76,17 +171,12 @@ func getMachines(fileName string) (machines []Machine) {
 
 			switch field[0] {
 			case '[':
-				for i, c := range inner {
-					if c == '#' {
-						machine.Target |= 1 << i
-					}
-				}
+				machine.Target = bitmask.FromPattern(inner, '#')
 			case '(':
-				button := uint(0)
-				for idx := range strings.SplitSeq(inner, ",") {
-					button |= 1 << conversion.IntFromString(idx)
-				}
+				button := bitmask.FromIndices(conversion.IntsFromString(inner, ","))
 				machine.Buttons = append(machine.Buttons, button)
+			case '{':
+				machine.Joltages = conversion.IntsFromString(inner, ",")
 			}
 		}
 
