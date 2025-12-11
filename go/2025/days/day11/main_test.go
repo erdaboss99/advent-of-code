@@ -22,13 +22,13 @@ func TestPart1(t *testing.T) {
 
 func TestPart2(t *testing.T) {
 	t.Run("Part 2 - test input", func(t *testing.T) {
-		expected := 0
-		actual := part2("test-input.txt")
+		expected := 2
+		actual := part2("test-input2.txt")
 		assert.Equal(t, expected, actual)
 	})
 
 	t.Run("Part 2 - real input", func(t *testing.T) {
-		expected := 0
+		expected := 423227545768872
 		actual := part2("input.txt")
 		assert.Equal(t, expected, actual)
 	})

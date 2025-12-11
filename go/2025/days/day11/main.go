@@ -26,7 +26,21 @@ func part1(fileName string) int {
 }
 
 func part2(fileName string) int {
-	return 0
+	devices := getDevices(fileName)
+
+	return pathsThrough(devices, "svr", "dac", "fft", "out") +
+		pathsThrough(devices, "svr", "fft", "dac", "out")
+}
+
+// The graph is acyclic, so every path visiting both devices meets them in one
+// fixed order: chain the path counts of each leg for both possible orders.
+func pathsThrough(devices map[string][]string, stops ...string) int {
+	total := 1
+	for i := 0; i+1 < len(stops) && total > 0; i++ {
+		total *= graph.CountPaths(devices, stops[i], stops[i+1])
+	}
+
+	return total
 }
 
 func getDevices(fileName string) map[string][]string {
