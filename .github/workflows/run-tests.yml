@@ -26,14 +26,7 @@ jobs:
           go-version: "1.25.5"
 
       - name: Download inputs
-        run: |
-          cd go/$YEAR
-          for day in days/day*/; do
-            if [ -d "$day" ]; then
-              day_num=$(echo "$day" | grep -o '[0-9]\+' | sed 's/^0*//')
-              make get-input DAY=$day_num || true
-            fi
-          done
+        run: make -C go/$YEAR get-inputs
         env:
           YEAR: ${{ matrix.year }}
           AOC_SESSION: ${{ secrets.AOC_SESSION }}

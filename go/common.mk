@@ -1,7 +1,7 @@
 # Shared build automation for every year directory (go/<YEAR>).
 # Each year's Makefile just does: include ../common.mk
 
-.PHONY: create-day test test-all run get-input
+.PHONY: create-day test test-all run get-input get-inputs
 
 YEAR := $(notdir $(CURDIR))
 ROOT_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
@@ -41,3 +41,11 @@ get-input:
 		--output ./$(DAY_DIR)/input.txt \
 		https://adventofcode.com/$(YEAR)/day/$(DAY)/input \
 		|| { echo "Failed to download input for $(YEAR) day $(DAY)"; exit 1; }
+
+# Download inputs for every existing day of this year.
+get-inputs:
+	@for d in days/day*/; do \
+		[ -d "$$d" ] || continue; \
+		day=$$(echo "$$d" | tr -cd '0-9' | sed 's/^0*//'); \
+		$(MAKE) --no-print-directory get-input DAY=$$day || exit 1; \
+	done

@@ -67,6 +67,12 @@ make run DAY=1
 make get-input DAY=1
 ```
 
+#### Download inputs for all existing days:
+
+```bash
+make get-inputs
+```
+
 ## Project Features
 
 - **Automated setup**: Creates day structure from template
