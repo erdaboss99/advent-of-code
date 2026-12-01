@@ -6,11 +6,14 @@ My solutions for [Advent of Code](https://adventofcode.com/) challenges.
 
 ```
 advent-of-code/
+├── cookie.txt          # Your AoC session cookie (git-ignored, shared by all years)
 ├── go/
 │   ├── 2025/           # Solutions for 2025
 │   │   ├── days/       # Individual day solutions
 │   │   ├── template/   # Template for new days
-│   │   └── Makefile    # Build automation
+│   │   └── Makefile    # Includes ../common.mk
+│   ├── 2026/           # Solutions for 2026 (same layout)
+│   ├── common.mk       # Shared build automation for all years
 │   └── utils/          # Shared utilities
 └── .github/
     └── workflows/      # CI/CD automation
@@ -27,8 +30,10 @@ advent-of-code/
 ### Setup
 
 1. Clone the repository
-2. Add your Advent of Code session cookie to `go/2025/cookie.txt`
-3. Navigate to the year directory: `cd go/2025`
+2. Put your full Advent of Code cookie header (`Cookie: session=<value>`) in the
+   top-level `cookie.txt` (see `cookie.example.txt`).
+   Alternatively, set the `AOC_SESSION` environment variable.
+3. Navigate to the year directory: `cd go/2026`
 
 ### Usage
 
