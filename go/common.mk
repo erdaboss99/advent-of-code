@@ -7,6 +7,16 @@ YEAR := $(notdir $(CURDIR))
 ROOT_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 COOKIE_FILE ?= $(ROOT_DIR)/cookie.txt
 
+# Allow the day as a positional argument, e.g. `make create-day 3`.
+DAY_TARGETS := create-day test run get-input
+ifneq ($(filter $(firstword $(MAKECMDGOALS)),$(DAY_TARGETS)),)
+  DAY_ARG := $(word 2,$(MAKECMDGOALS))
+  ifneq ($(DAY_ARG),)
+    DAY := $(DAY_ARG)
+    $(eval $(DAY_ARG):;@:)
+  endif
+endif
+
 DAY ?= $(shell date +%-d)
 PADDED_DAY = $(shell printf "%02d" $(DAY))
 DAY_DIR = days/day$(PADDED_DAY)
@@ -15,7 +25,7 @@ create-day:
 	@if [ -d "$(DAY_DIR)" ]; then echo "$(DAY_DIR) already exists"; exit 1; fi
 	@mkdir -p days
 	@cp -r ./template $(DAY_DIR)
-	@$(MAKE) --no-print-directory get-input
+	@$(MAKE) --no-print-directory get-input DAY=$(DAY)
 	@echo "Day $(DAY) of $(YEAR) created"
 
 test:

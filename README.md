@@ -40,8 +40,11 @@ advent-of-code/
 #### Create a new day solution:
 
 ```bash
-make create-day DAY=1
+make create-day      # today's day
+make create-day 1    # or a specific (previous) day; DAY=1 also works
 ```
+
+The day can be passed the same way to `test`, `run` and `get-input`.
 
 #### Run tests for a specific day:
 
