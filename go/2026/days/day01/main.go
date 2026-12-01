@@ -24,19 +24,27 @@ func main() {
 }
 
 func part1(fileName string) int {
-	ids := parseIDs(fileName)
+	idsByCount := sortIDsByCount(parseIDs(fileName))
+
+	return math.Prod(idsByCount[len(idsByCount)-3:])
+}
+
+func part2(fileName string) int {
+	idsByCount := sortIDsByCount(parseIDs(fileName))
+
+	return math.Prod(idsByCount[:3])
+}
+
+// sortIDsByCount returns the unique ids ordered from least to most common.
+func sortIDsByCount(ids []int) []int {
 	counts := arrays.Counts(ids)
 
 	uniqueIDs := slices.Collect(maps.Keys(counts))
 	slices.SortFunc(uniqueIDs, func(a, b int) int {
-		return cmp.Compare(counts[b], counts[a])
+		return cmp.Compare(counts[a], counts[b])
 	})
 
-	return math.Prod(uniqueIDs[:3])
-}
-
-func part2(fileName string) int {
-	return 0
+	return uniqueIDs
 }
 
 func parseIDs(fileName string) []int {
