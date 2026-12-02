@@ -33,14 +33,26 @@ func TestPart1(t *testing.T) {
 }
 
 func TestPart2(t *testing.T) {
-	t.Run("Part 2 - test input", func(t *testing.T) {
-		expected := 0
-		actual := part2("test-input.txt")
+	t.Run("Part 2 - test input - 01", func(t *testing.T) {
+		expected := 33
+		actual := part2("test-input02-01.txt")
+		assert.Equal(t, expected, actual)
+	})
+
+	t.Run("Part 2 - test input - 02", func(t *testing.T) {
+		expected := 55
+		actual := part2("test-input02-02.txt")
+		assert.Equal(t, expected, actual)
+	})
+
+	t.Run("Part 2 - test input - 03", func(t *testing.T) {
+		expected := 103
+		actual := part2("test-input02-03.txt")
 		assert.Equal(t, expected, actual)
 	})
 
 	t.Run("Part 2 - real input", func(t *testing.T) {
-		expected := 0
+		expected := 5539
 		actual := part2("input.txt")
 		assert.Equal(t, expected, actual)
 	})
