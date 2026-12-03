@@ -31,14 +31,22 @@ func TestPart1(t *testing.T) {
 }
 
 func TestPart2(t *testing.T) {
-	t.Run("Part 2 - test input", func(t *testing.T) {
-		expected := 0
-		actual := part2("test-input.txt")
-		assert.Equal(t, expected, actual)
-	})
+	part2TestCases := map[string]int{
+		"01-04": 1,
+		"05-06": 6,
+		"07":    5,
+		"08":    196,
+	}
+
+	for _, tc := range testutils.ExpandCases(t, part2TestCases) {
+		t.Run(fmt.Sprintf("Part 2 - test input - %02d", tc.Num), func(t *testing.T) {
+			actual := part2(fmt.Sprintf("test-input02-%02d.txt", tc.Num))
+			assert.Equal(t, tc.Expected, actual)
+		})
+	}
 
 	t.Run("Part 2 - real input", func(t *testing.T) {
-		expected := 0
+		expected := 1242
 		actual := part2("input.txt")
 		assert.Equal(t, expected, actual)
 	})

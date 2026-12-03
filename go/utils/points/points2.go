@@ -29,3 +29,9 @@ var DIRECTIONS = []Point2{
 func (p *Point2) Add(p2 Point2) Point2 {
 	return Point2{p.X + p2.X, p.Y + p2.Y}
 }
+
+// RotateClockwise rotates the vector by 90 degrees clockwise in screen
+// coordinates (Y pointing down), e.g. RIGHT becomes DOWN.
+func (p *Point2) RotateClockwise() Point2 {
+	return Point2{-p.Y, p.X}
+}

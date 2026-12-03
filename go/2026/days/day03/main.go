@@ -22,34 +22,51 @@ func main() {
 }
 
 func part1(fileName string) int {
-	return countSquares(grid.FromSlice(files.ReadLines(fileName)))
+	return countSquares(grid.FromSlice(files.ReadLines(fileName)), false)
 }
 
 func part2(fileName string) int {
-	return 0
+	return countSquares(grid.FromSlice(files.ReadLines(fileName)), true)
 }
 
-// countSquares counts the grid-aligned squares whose four corners are all
-// trees, using each tree as the top-left corner and trying every size.
-func countSquares(forest grid.Grid) int {
+// countSquares counts the squares whose four corners are all trees. Walking a
+// square clockwise, exactly one of its edges points right-and-down (dx > 0,
+// dy >= 0), so trying every such edge from every tree counts each square once.
+// Without rotation only horizontal edges (dy == 0) are tried.
+func countSquares(forest grid.Grid, rotated bool) int {
 	width, height := forest.GetDimensions()
+	maxDy := 0
+	if rotated {
+		maxDy = height - 1
+	}
 	count := 0
 
 	for y := range height {
 		for x := range width {
-			if !forest.IsValueAt(points.Point2{X: x, Y: y}, tree) {
+			corner := points.Point2{X: x, Y: y}
+			if !forest.IsValueAt(corner, tree) {
 				continue
 			}
 
-			for size := 1; x+size < width && y+size < height; size++ {
-				if forest.IsValueAt(points.Point2{X: x + size, Y: y}, tree) &&
-					forest.IsValueAt(points.Point2{X: x, Y: y + size}, tree) &&
-					forest.IsValueAt(points.Point2{X: x + size, Y: y + size}, tree) {
-					count++
+			for dy := 0; dy <= maxDy; dy++ {
+				for dx := 1; dx < width; dx++ {
+					edge := points.Point2{X: dx, Y: dy}
+					side := edge.RotateClockwise()
+					next := corner.Add(edge)
+					opposite := next.Add(side)
+					last := corner.Add(side)
+
+					if isTree(forest, next) && isTree(forest, opposite) && isTree(forest, last) {
+						count++
+					}
 				}
 			}
 		}
 	}
 
 	return count
+}
+
+func isTree(forest grid.Grid, p points.Point2) bool {
+	return forest.IsInside(p) && forest.IsValueAt(p, tree)
 }
