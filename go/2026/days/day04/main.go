@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/erdaboss99/advent-of-code-utils/files"
@@ -29,7 +30,7 @@ func part1(fileName string) int {
 }
 
 func part2(fileName string) int {
-	return 0
+	return shortestPeriod(strings.Join(files.ReadLines(fileName), ""))
 }
 
 // shortestPeriod returns the fewest instructions whose repetition reproduces
