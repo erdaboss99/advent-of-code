@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -10,7 +11,10 @@ import (
 	"github.com/erdaboss99/advent-of-code-utils/files"
 )
 
-const maxPresses = 3
+const (
+	maxPresses = 3
+	maxDisplay = 9999
+)
 
 type button func(value int) int
 
@@ -25,19 +29,28 @@ func main() {
 }
 
 func part1(fileName string) int {
-	buttons := parseButtons(files.Read(fileName))
+	return sumReachable(parseButtons(files.Read(fileName)), maxPresses, math.MaxInt)
+}
 
+func part2(fileName string) int {
+	return sumReachable(parseButtons(files.Read(fileName)), math.MaxInt, maxDisplay)
+}
+
+// sumReachable sums every distinct value reachable from 0 within presses
+// button presses. A press whose result exceeds limit does nothing.
+func sumReachable(buttons []button, presses int, limit int) int {
 	reached := map[int]bool{0: true}
 	frontier := []int{0}
-	for range maxPresses {
+	for step := 0; step < presses && len(frontier) > 0; step++ {
 		next := []int{}
 		for _, value := range frontier {
 			for _, press := range buttons {
 				result := press(value)
-				if !reached[result] {
-					reached[result] = true
-					next = append(next, result)
+				if result > limit || reached[result] {
+					continue
 				}
+				reached[result] = true
+				next = append(next, result)
 			}
 		}
 		frontier = next
@@ -49,10 +62,6 @@ func part1(fileName string) int {
 	}
 
 	return total
-}
-
-func part2(fileName string) int {
-	return 0
 }
 
 func parseButtons(input string) []button {
