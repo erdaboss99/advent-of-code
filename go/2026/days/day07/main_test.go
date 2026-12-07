@@ -23,13 +23,13 @@ func TestPart1(t *testing.T) {
 
 func TestPart2(t *testing.T) {
 	t.Run("Part 2 - test input", func(t *testing.T) {
-		expected := 0
-		actual := part2("test-input.txt")
+		expected := points.Point2{X: 8, Y: 7}
+		actual := part2("test-input-part2.txt")
 		assert.Equal(t, expected, actual)
 	})
 
 	t.Run("Part 2 - real input", func(t *testing.T) {
-		expected := 0
+		expected := points.Point2{X: 19764, Y: 17662}
 		actual := part2("input.txt")
 		assert.Equal(t, expected, actual)
 	})

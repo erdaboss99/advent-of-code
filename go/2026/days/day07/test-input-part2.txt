@@ -1,0 +1,5 @@
+F is between B and X
+A is +4,-2 from F
+P is between A and X
+P is at 10,8
+B is at 8,15
